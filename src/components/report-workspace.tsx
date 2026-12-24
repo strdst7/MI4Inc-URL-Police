@@ -103,7 +103,7 @@ export function ReportWorkspace({ report }: { report: FullReport }) {
           </nav>
         </aside>
 
-        <main className="report-main" id="report-content">
+        <main className="report-main" id="main-content" tabIndex={-1}>
           <div className="mobile-tabs no-print">{TABS.map((item) => tabButton(item.id))}</div>
           <div className="report-heading">
             <div>

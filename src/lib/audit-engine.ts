@@ -16,7 +16,11 @@ import {
   type SecurityHeaderFacts,
 } from "@/lib/types";
 
-export const ENGINE_VERSION = "2.0.0";
+export const ENGINE_VERSION = "2.1.0";
+
+/** Elements whose content is separate text in rendered output (a space is implied at their edges). */
+const TEXT_BOUNDARY_TAGS =
+  "a, abbr, address, article, aside, blockquote, button, caption, cite, code, dd, div, dl, dt, em, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hr, label, legend, li, main, nav, ol, option, p, pre, section, small, span, strong, summary, table, tbody, td, tfoot, th, thead, time, tr, ul";
 
 export interface AuditInput {
   url: string;
@@ -177,14 +181,41 @@ export function buildReport(input: AuditInput): ReportPayload {
   );
   const allText = $("body").clone();
   allText.find("script, style, noscript, template").remove();
+  // \`.text()\` concatenates adjacent elements without separator, so "MI4, Inc"
+  // followed by "Overview" becomes one giant word. Insert a space at every
+  // block/inline boundary so word and sentence heuristics see real prose.
+  allText.find("br").replaceWith(" ");
+  allText.find(TEXT_BOUNDARY_TAGS).each((_, el) => {
+    $(el).append(" ");
+  });
   const visibleText = allText.text().replace(/\s+/g, " ").trim();
   const words = visibleText.split(/\s+/).filter((w) => w.length > 1);
   const wordCount = words.length;
-  const textRatio = input.html.length ? (visibleText.length / input.html.length) * 100 : 0;
-  const sentenceCount = Math.max(1, (visibleText.match(/[.!?]+\s/g) ?? []).length + 1);
-  const syllableCount = words.reduce((sum, word) => sum + syllables(word), 0);
-  const readingEase = wordCount
-    ? clamp(206.835 - 1.015 * (wordCount / sentenceCount) - 84.6 * (syllableCount / wordCount))
+  // Client-only shells still score low here because visibleText itself is tiny;
+  // excluding inline <script>/<style> bodies just stops hydration payloads
+  // (which are not markup) from dominating the denominator.
+  const markupLength = input.html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "<script></script>")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "<style></style>").length;
+  const textRatio = markupLength ? (visibleText.length / markupLength) * 100 : 0;
+  // Reading ease measures prose, not site chrome. Navigation labels, buttons and
+  // footer boilerplate ("Methodology", "Accessibility", "No account required")
+  // are UI strings, not sentences, so score the <main> region when the page has
+  // one and otherwise fall back to the body minus header/nav/footer.
+  const mainEl = $("main").first();
+  const proseRoot = mainEl.length ? mainEl.clone() : $("body").clone();
+  if (!mainEl.length) proseRoot.find("header, nav, footer").remove();
+  proseRoot.find("script, style, noscript, template").remove();
+  proseRoot.find("br").replaceWith(" ");
+  proseRoot.find(TEXT_BOUNDARY_TAGS).each((_, el) => {
+    $(el).append(" ");
+  });
+  const proseText = proseRoot.text().replace(/\s+/g, " ").trim();
+  const proseWords = proseText.split(/\s+/).filter((w) => w.length > 1);
+  const sentenceCount = Math.max(1, (proseText.match(/[.!?]+\s/g) ?? []).length + 1);
+  const syllableCount = proseWords.reduce((sum, word) => sum + syllables(word), 0);
+  const readingEase = proseWords.length
+    ? clamp(206.835 - 1.015 * (proseWords.length / sentenceCount) - 84.6 * (syllableCount / proseWords.length))
     : 0;
   const inlineFixedWidth = /width:\s*(?:[5-9]\d\d|[1-9]\d{3,})px/i.test(input.html);
   const zoomBlocked = /user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:\D|$)/i.test(viewport);
@@ -778,7 +809,7 @@ export function buildReport(input: AuditInput): ReportPayload {
     "readability",
     "Reading ease",
     readingEase >= 55 ? "pass" : readingEase >= 35 ? "warn" : "fail",
-    `Estimated Flesch reading ease: ${readingEase}/100 (heuristic based on extracted text).`,
+    `Estimated Flesch reading ease: ${readingEase}/100 (heuristic based on main content text).`,
     2,
     {
       fix: "Shorten sentences, prefer plain language, and break dense passages into scannable sections.",
@@ -981,7 +1012,7 @@ export function buildReport(input: AuditInput): ReportPayload {
     { label: "HTTP status", value: String(input.statusCode), note: "Final response", state: input.statusCode < 400 ? "good" : "bad" },
     { label: "Redirects", value: String(input.redirectCount), note: "Hops followed", state: input.redirectCount <= 1 ? "good" : "warn" },
     { label: "Visible words", value: wordCount.toLocaleString("en-US"), note: "Extracted from body", state: wordCount >= 300 ? "good" : "warn" },
-    { label: "Text ratio", value: `${textRatio.toFixed(1)}%`, note: "Text / HTML source", state: textRatio >= 15 ? "good" : "warn" },
+    { label: "Text ratio", value: `${textRatio.toFixed(1)}%`, note: "Text / page markup", state: textRatio >= 15 ? "good" : "warn" },
     { label: "Scripts", value: String(scripts.length), note: `${externalScriptHosts.size} external hosts`, state: scripts.length <= 8 ? "good" : "warn" },
     { label: "Images", value: String(images.length), note: `${imagesMissingAlt} missing alt`, state: imagesMissingAlt === 0 ? "good" : "warn" },
     { label: "Links", value: String(links.length), note: `${internalLinkCount} internal`, state: "neutral" },

@@ -22,7 +22,7 @@ export function MethodologyContent({ integrations }: { integrations: Integration
   return (
     <>
       <SiteHeader />
-      <main className="shell page-body">
+      <main className="shell page-body" id="main-content">
         <div className="page-head">
           <div>
             <span className="label">{t("methodEyebrow")}</span>

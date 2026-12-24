@@ -423,3 +423,32 @@ a.card:hover, button.card:hover { border-color: var(--bone-3); }
   .shell { max-width: none; padding: 0; }
   .panel, .card { break-inside: avoid; }
 }
+
+/* Skip link: hidden until keyboard focus, then pinned under the top edge. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  transform: translateY(-200%);
+  padding: 10px 16px;
+  background: var(--bone, #ece9e2);
+  color: var(--ink, #050505);
+  border: 1px solid var(--hairline, rgba(236, 233, 226, 0.16));
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--signal, #ff4d00);
+  outline-offset: 2px;
+}
+
+/* Plain-language Q&A list on the landing page. */
+.qa-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-32); }
+.qa-item { min-width: 0; background: var(--coal); border: 1px solid var(--hairline); padding: var(--s-32); }
+.qa-item h3 { font-size: var(--s-24); font-weight: 600; line-height: 1.2; margin-bottom: var(--s-12); }
+.qa-item p { color: var(--bone-2); font-size: 16px; line-height: 1.6; }
+@media (max-width: 860px) { .qa-list { grid-template-columns: minmax(0, 1fr); } }

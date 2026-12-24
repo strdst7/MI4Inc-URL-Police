@@ -11,7 +11,7 @@ export function NotFoundContent() {
   return (
     <>
       <SiteHeader />
-      <main className="shell not-found">
+      <main className="shell not-found" id="main-content">
         <div className="empty-state">
           <FileQuestion size={32} className="muted" />
           <h3>{t("unavailable")}</h3>

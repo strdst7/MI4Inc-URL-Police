@@ -71,7 +71,7 @@ test("design system: ground, coal surface, type, sharp corners, hairlines, one a
   expect(styles.accentFill).toHaveLength(3);
   expect(styles.accentBorders).toBe(0);
   expect(styles.rules).toBe(1);
-  expect(styles.sections).toEqual(["01", "02", "03"]);
+  expect(styles.sections).toEqual(["01", "02", "03", "04"]);
   await page.screenshot({ animations: "disabled", path: "test-results/home-desktop.png", fullPage: true });
 });
 

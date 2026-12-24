@@ -14,7 +14,7 @@ export default function ComparePage() {
   return (
     <>
       <SiteHeader />
-      <main><CompareClient /></main>
+      <main id="main-content"><CompareClient /></main>
       <SiteFooter />
     </>
   );

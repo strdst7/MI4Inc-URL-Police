@@ -14,7 +14,7 @@ export default function ReportsPage() {
   return (
     <>
       <SiteHeader />
-      <main><HistoryClient /></main>
+      <main id="main-content"><HistoryClient /></main>
       <SiteFooter />
     </>
   );

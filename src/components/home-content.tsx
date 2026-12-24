@@ -11,7 +11,7 @@ import { usePreferences, usePageTitle } from "@/components/preferences-provider"
 import { categoryLabel } from "@/lib/i18n/shared";
 import { metricText } from "@/lib/i18n/audit";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { CATEGORY_KEYS, CATEGORY_META, scoreColor, type CategoryKey, type ReportPayload } from "@/lib/types";
+import { CATEGORY_KEYS, CATEGORY_META, scoreColor, type AuditMetric, type CategoryKey, type Scores } from "@/lib/types";
 
 const FEATURES: { key: CategoryKey; icon: LucideIcon; title: MessageKey; copy: MessageKey }[] = [
   { key: "performance", icon: Gauge, title: "featurePerf", copy: "featurePerfCopy" },
@@ -39,22 +39,35 @@ function SectionHead({ index, title, action }: { index: string; title: string; a
   );
 }
 
-export function HomeContent({ sample }: { sample: ReportPayload }) {
+/**
+ * Only the fields the hero readout renders. The full 26 kB fixture report used
+ * to be serialized into the RSC payload, which bloated the HTML for no reason.
+ */
+export interface HomeSample {
+  finalUrl: string;
+  statusCode: number;
+  scores: Scores;
+  signals: number;
+  fixes: number;
+  metrics: AuditMetric[];
+}
+
+export function HomeContent({ sample }: { sample: HomeSample }) {
   const { t, language } = usePreferences();
   usePageTitle("navOverview");
-  const signals = sample.checks.filter((check) => check.status !== "info").length;
+  const { signals, fixes } = sample;
   const stats = [
     { value: signals, label: t("statSignals") },
     { value: CATEGORY_KEYS.length, label: t("statCategories") },
-    { value: sample.recommendations.length, label: t("statFixes") },
+    { value: fixes, label: t("statFixes") },
     { value: 0, label: t("statFabricated") },
   ];
-  const readoutMetrics = sample.metrics.slice(0, 3).map((metric) => ({ value: metric.value, ...metricText(language, metric) }));
+  const readoutMetrics = sample.metrics.map((metric) => ({ value: metric.value, ...metricText(language, metric) }));
 
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id="main-content">
         <section className="hero">
           <div className="shell grid12 hero-grid">
             <div className="hero-main">
@@ -95,7 +108,7 @@ export function HomeContent({ sample }: { sample: ReportPayload }) {
                 <dl className="readout-metrics">
                   {readoutMetrics.map((metric) => <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}
                 </dl>
-                <p className="readout-foot">{t("previewEvidence", { signals, fixes: sample.recommendations.length })}</p>
+                <p className="readout-foot">{t("previewEvidence", { signals, fixes })}</p>
               </aside>
             </div>
           </div>
@@ -157,10 +170,34 @@ export function HomeContent({ sample }: { sample: ReportPayload }) {
           </div>
         </section>
 
+        <section className="section">
+          <div className="shell">
+            <SectionHead index="04" title={t("qaTitle")} />
+            <div className="qa-list">
+              <article className="qa-item">
+                <h3>{t("qa1Q")}</h3>
+                <p>{t("qa1A")}</p>
+              </article>
+              <article className="qa-item">
+                <h3>{t("qa2Q")}</h3>
+                <p>{t("qa2A")}</p>
+              </article>
+              <article className="qa-item">
+                <h3>{t("qa3Q")}</h3>
+                <p>{t("qa3A")}</p>
+              </article>
+              <article className="qa-item">
+                <h3>{t("qa4Q")}</h3>
+                <p>{t("qa4A")}</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <section className="cta-band">
           <div className="shell cta-inner">
             <div className="cta-copy">
-              <span className="label">04 · {t("startEvidence")}</span>
+              <span className="label">05 · {t("startEvidence")}</span>
               <h2>{t("bottomTitle")}</h2>
               <p className="cta-line">{t("bottomCopy")}</p>
             </div>

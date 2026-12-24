@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { Anton, Space_Grotesk, Space_Mono } from "next/font/google";
 import { PreferencesProvider } from "@/components/preferences-provider";
+import { SkipLink } from "@/components/skip-link";
 import { isLanguage, LANGUAGE_COOKIE } from "@/lib/preferences";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -35,7 +36,46 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={initialLanguage} className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body className="app-body">
-        <PreferencesProvider initialLanguage={initialLanguage}>{children}</PreferencesProvider>
+        <PreferencesProvider initialLanguage={initialLanguage}>
+          <SkipLink />
+          {children}
+        </PreferencesProvider>
+        <script
+          type="application/ld+json"
+          // Static, trusted JSON-LD: describes the application, not user input.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: "MI4, Inc",
+                  alternateName: "aimirah-systems",
+                  url: SITE_URL,
+                },
+                {
+                  "@type": "WebApplication",
+                  name: SITE_NAME,
+                  url: `${SITE_URL}/`,
+                  description: SITE_DESCRIPTION,
+                  applicationCategory: "BusinessApplication",
+                  operatingSystem: "Any",
+                  browserRequirements: "Requires JavaScript",
+                  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+                  publisher: { "@type": "Organization", name: "MI4, Inc", alternateName: "aimirah-systems" },
+                  featureList: [
+                    "Performance audit",
+                    "SEO audit",
+                    "Accessibility audit",
+                    "Security and trust header audit",
+                    "Content clarity audit",
+                    "Mobile readiness audit",
+                  ],
+                },
+              ],
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
       </body>
     </html>
   );

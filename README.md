@@ -155,6 +155,16 @@ Local development against the same database: `vercel link` then `vercel env pull
 - `app/sitemap.ts` serves `/sitemap.xml` with the public indexable pages (`/` and `/methodology`).
 - Workspace-scoped pages (`/reports`, `/compare`, `/report/[id]`) send `robots: noindex, nofollow`.
 
+## Security headers, accessibility and audit heuristics
+
+- `next.config.ts` sets a `headers()` block for every route: `Content-Security-Policy` (self-only scripts/styles/images/fonts, `frame-ancestors 'none'`, `object-src 'none'`, `upgrade-insecure-requests`; `'unsafe-inline'` is required for Next's inline RSC payload), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a `Permissions-Policy` that disables camera, microphone, geolocation, payment, USB, sensors and interest-based advertising.
+- Every page renders a keyboard-only "Skip to main content" link (`src/components/skip-link.tsx`) that jumps to `<main id="main-content">`.
+- `layout.tsx` emits one JSON-LD block (Organization + WebApplication) so search engines can read the product name, publisher and feature list without JavaScript.
+- Audit-engine heuristics (`src/lib/audit-engine.ts`, engine 2.1.0):
+  - Visible text is extracted with a space inserted at every block/inline element boundary, so adjacent labels no longer merge into fake mega-words.
+  - Text-to-markup ratio compares visible text against HTML with `<script>`/`<style>` bodies removed — inline hydration payloads are not markup.
+  - Reading ease (Flesch) is computed on the `<main>` region (or body minus header/nav/footer) because navigation labels and buttons are UI strings, not prose. The heuristic is English-specific; BM copy is translated but scored with the English formula.
+
 ## Browser tests
 
 With the production app running on port 3000:
