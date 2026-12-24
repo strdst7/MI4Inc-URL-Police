@@ -105,10 +105,15 @@ export function buildReport(input: AuditInput): ReportPayload {
   const headScripts = $("head script[src]").toArray();
   const blockingScripts = headScripts.filter((el) => {
     const el$ = $(el);
+    const type = (el$.attr("type") ?? "").trim().toLowerCase();
+    const classicScript = !type || type === "text/javascript" || type === "application/javascript";
     return (
-      !el$.attr("async") &&
-      !el$.attr("defer") &&
-      el$.attr("type") !== "module"
+      classicScript &&
+      // `nomodule` scripts are ignored by module-supporting browsers, so they
+      // never block rendering for modern visitors (e.g. Next.js's legacy bundle).
+      el$.attr("nomodule") === undefined &&
+      el$.attr("async") === undefined &&
+      el$.attr("defer") === undefined
     );
   }).length;
   const externalScriptHosts = new Set<string>();
