@@ -21,6 +21,8 @@ export function SiteFooter() {
             <Link href="/compare">{t("compareScans")}</Link>
             <Link href="/methodology">{t("navMethodology")}</Link>
             <Link href="/methodology#privacy">{t("navPrivacy")}</Link>
+            <Link href="/terms">{t("footerTerms")}</Link>
+            <Link href="/contact">{t("footerContact")}</Link>
           </nav>
         </div>
         <div className="footer-bottom">

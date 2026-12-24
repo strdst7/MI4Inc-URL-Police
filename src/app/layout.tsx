@@ -52,6 +52,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   name: "MI4, Inc",
                   alternateName: "aimirah-systems",
                   url: SITE_URL,
+                  email: "miii@aimirah.com",
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    contactType: "customer support",
+                    email: "miii@aimirah.com",
+                    url: `${SITE_URL}/contact`,
+                  },
                 },
                 {
                   "@type": "WebApplication",
