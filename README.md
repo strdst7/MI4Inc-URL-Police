@@ -2,8 +2,6 @@
 
 An evidence-first website review platform. Submit a public URL and receive a measured audit across six categories, with transparent checks, reproducible evidence, prioritized remediation, saved history, comparison, and exports.
 
-This is an original implementation inspired by the **verified core purpose** of the reference site (`url-kilatis.vercel.app`): URL submission → analysis → a multi-category report dashboard with performance, SEO, accessibility, security/trust, content and mobile sections, recommendations, and recent scans. It is not a copy of that site's branding, assets, code, or data.
-
 ## What is implemented
 
 | Capability | Detail |
