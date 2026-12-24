@@ -1,7 +1,12 @@
 import { MethodologyContent, type IntegrationStatus } from "@/components/methodology-content";
+import { pageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Methodology & privacy · Aimirah Signal", description: "How Aimirah Signal scores websites, what it cannot measure, and how data is handled." };
+export const metadata = pageMetadata({
+  title: "Methodology & privacy · Aimirah Signal",
+  description: "How Aimirah Signal scores websites, what it cannot measure, and how data is handled.",
+  path: "/methodology",
+});
 
 export default function MethodologyPage() {
   const integrations: IntegrationStatus[] = [

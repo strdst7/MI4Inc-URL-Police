@@ -147,6 +147,14 @@ Production runs on Vercel as project **`mi4inc-url-police`** (team `miii-ai`), c
 
 Local development against the same database: `vercel link` then `vercel env pull .env.local`.
 
+## SEO and share metadata
+
+- Every page sets a self-referencing canonical, Open Graph and Twitter tags through `pageMetadata()` in `src/lib/site.ts`. `NEXT_PUBLIC_SITE_URL` overrides the default origin (`https://mi4inc-url-police.vercel.app`) if the app moves to a custom domain.
+- `GET /og` (`src/app/og/route.tsx`) renders the 1200×630 social card with `next/og`.
+- `app/robots.ts` serves `/robots.txt` (allows `/`, disallows `/api/`, `/report/`, `/reports`, `/compare`, and points at the sitemap).
+- `app/sitemap.ts` serves `/sitemap.xml` with the public indexable pages (`/` and `/methodology`).
+- Workspace-scoped pages (`/reports`, `/compare`, `/report/[id]`) send `robots: noindex, nofollow`.
+
 ## Browser tests
 
 With the production app running on port 3000:

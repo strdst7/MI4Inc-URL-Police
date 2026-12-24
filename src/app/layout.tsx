@@ -4,13 +4,24 @@ import type { ReactNode } from "react";
 import { Anton, Space_Grotesk, Space_Mono } from "next/font/google";
 import { PreferencesProvider } from "@/components/preferences-provider";
 import { isLanguage, LANGUAGE_COOKIE } from "@/lib/preferences";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Aimirah Signal — Website Intelligence by MI4, Inc",
-  description: "Measured website audits for performance, SEO, accessibility, security, content and mobile readiness. Built by MI4, Inc | aimirah-systems.",
-  applicationName: "Aimirah Signal",
-  robots: { index: true, follow: true },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: "%s" },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: `${SITE_URL}/`,
+    locale: "en_US",
+    images: [OG_IMAGE],
+  },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE.url] },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#050505" };
 
