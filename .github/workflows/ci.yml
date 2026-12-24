@@ -1,0 +1,34 @@
+# Validates every push and pull request. Production deploys are handled by the
+# Vercel Git integration (project: mi4inc-url-police), not by this workflow —
+# the app needs a Node server and PostgreSQL, so it cannot be a static
+# GitHub Pages export.
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx next typegen
+      - run: npm run typecheck
+      - run: npm run lint
+      # DATABASE_URL is intentionally unset: the build must not need a database.
+      - run: npm run build
