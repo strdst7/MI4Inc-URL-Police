@@ -2,7 +2,8 @@
 
 /* ==========================================================================
    MI4, Inc · Aimirah Signal — design system
-   Ground #050505 ink · one raised surface #0d0d0c coal · bone #ece9e2
+   Dark ground #050505 ink · raised #0d0d0c coal · bone #ece9e2 text
+   Light ground #ece9e2 bone · raised #f7f5f0 paper · ink #0f0f0e text
    One accent: signal orange #ff4d00 (CTA, focus ring, selection, one rule)
    Sharp corners · 1px hairlines · 4-point spacing · 240ms ease, no bounce
    ========================================================================== */
@@ -15,6 +16,9 @@
   --bone-3: rgba(236, 233, 226, 0.56);
   --hairline: rgba(236, 233, 226, 0.16);
   --signal: #ff4d00;
+  /* Text that sits on a signal-orange fill stays ink in both themes. */
+  --signal-ink: #050505;
+  --radar-fill: rgba(236, 233, 226, 0.06);
   --fill-100: #ece9e2;
   --fill-72: rgba(236, 233, 226, 0.72);
   --fill-56: rgba(236, 233, 226, 0.56);
@@ -32,6 +36,39 @@
   --font-mono: var(--font-space-mono), ui-monospace, monospace;
 }
 
+/* Light theme: the same letterpress system on a bone ground.
+   Tokens keep their names (--ink = ground, --bone = foreground, --coal = raised
+   surface) and swap values, so no component needs a theme branch. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #ece9e2;
+  --coal: #f7f5f0;
+  --bone: #0f0f0e;
+  --bone-2: rgba(15, 15, 14, 0.72);
+  --bone-3: rgba(15, 15, 14, 0.62);
+  --hairline: rgba(15, 15, 14, 0.22);
+  --radar-fill: rgba(15, 15, 14, 0.06);
+  --fill-100: #0f0f0e;
+  --fill-72: rgba(15, 15, 14, 0.72);
+  --fill-56: rgba(15, 15, 14, 0.56);
+  --fill-28: rgba(15, 15, 14, 0.28);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme: light;
+    --ink: #ece9e2;
+    --coal: #f7f5f0;
+    --bone: #0f0f0e;
+    --bone-2: rgba(15, 15, 14, 0.72);
+    --bone-3: rgba(15, 15, 14, 0.56);
+    --hairline: rgba(15, 15, 14, 0.16);
+    --radar-fill: rgba(15, 15, 14, 0.06);
+    --fill-100: #0f0f0e;
+    --fill-72: rgba(15, 15, 14, 0.72);
+    --fill-56: rgba(15, 15, 14, 0.56);
+    --fill-28: rgba(15, 15, 14, 0.28);
+  }
+}
 *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
 html { background: var(--ink); scroll-behavior: smooth; }
 body.app-body { margin: 0; background: var(--ink); color: var(--bone); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -40,7 +77,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-::selection { background: var(--signal); color: var(--ink); }
+::selection { background: var(--signal); color: var(--signal-ink); }
 input[type="checkbox"] { accent-color: var(--signal); }
 
 /* Layout */
@@ -78,13 +115,15 @@ input[type="checkbox"] { accent-color: var(--signal); }
 
 /* Language control */
 .preferences-controls { display: inline-flex; align-items: center; gap: var(--s-8); flex: none; }
+.theme-control { display: flex; align-items: center; gap: var(--s-8); height: var(--s-32); padding-inline: var(--s-8); border: 1px solid var(--hairline); color: var(--bone-2); }
+.theme-control select { color: var(--bone); background: transparent; border: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; padding-block: var(--s-4); }
 .language-control { display: flex; align-items: center; gap: var(--s-8); height: var(--s-32); padding-inline: var(--s-8); border: 1px solid var(--hairline); color: var(--bone-2); }
 .language-control select { color: var(--bone); background: transparent; border: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; padding-block: var(--s-4); }
 select option { background: var(--coal); color: var(--bone); }
 
 /* Buttons — the only orange fill is the primary CTA */
 .btn-primary, .btn-outline, .btn-ghost, .btn-dark, .btn-lime { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-8); padding: var(--s-12) var(--s-20); font-size: 14px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-.btn-primary, .btn-lime { background: var(--signal); color: var(--ink); }
+.btn-primary, .btn-lime { background: var(--signal); color: var(--signal-ink); }
 .btn-primary:hover, .btn-lime:hover { background: #ff6a1f; }
 .btn-primary:disabled, .btn-lime:disabled, .btn-outline:disabled { opacity: 0.4; }
 .btn-outline, .btn-dark { background: transparent; border-color: var(--hairline); color: var(--bone); }

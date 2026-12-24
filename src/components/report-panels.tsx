@@ -68,7 +68,7 @@ function RadarChart({ scores }: { scores: Scores }) {
         const [x, y] = point(index, 100).split(",").map(Number);
         return <line key={key} x1={center.x} y1={center.y} x2={x} y2={y} stroke="var(--hairline)" strokeWidth="1" />;
       })}
-      <polygon points={CATEGORY_KEYS.map((key, index) => point(index, scores[key])).join(" ")} fill="rgba(236, 233, 226, 0.06)" stroke="var(--bone)" strokeWidth="1.5" />
+      <polygon points={CATEGORY_KEYS.map((key, index) => point(index, scores[key])).join(" ")} fill="var(--radar-fill)" stroke="var(--bone)" strokeWidth="1.5" />
       {CATEGORY_KEYS.map((key, index) => {
         const angle = (Math.PI * 2 * index) / CATEGORY_KEYS.length - Math.PI / 2;
         return <text key={key} x={center.x + Math.cos(angle) * (radius + 26)} y={center.y + Math.sin(angle) * (radius + 20)} textAnchor="middle" dominantBaseline="middle" fontSize="9" fill="var(--bone-2)" fontFamily="var(--font-mono)">{categoryLabel(language, key)} {scores[key]}</text>;

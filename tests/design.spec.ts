@@ -8,14 +8,25 @@ const COAL = "rgb(13, 13, 12)";
 const BONE = "rgb(236, 233, 226)";
 const SIGNAL = "rgb(255, 77, 0)";
 const HAIRLINE = "rgba(236, 233, 226, 0.16)";
+const LIGHT_INK = "rgb(236, 233, 226)";
+const LIGHT_COAL = "rgb(247, 245, 240)";
+const LIGHT_BONE = "rgb(15, 15, 14)";
 
 async function chooseMalay(page: Page) {
-  await page.locator(".header-preferences select").selectOption("ms");
+  await page.locator(".language-control select").selectOption("ms");
   await expect(page.locator("html")).toHaveAttribute("lang", "ms");
 }
 
+async function chooseTheme(page: Page, theme: "system" | "light" | "dark") {
+  await page.locator(".theme-control select").selectOption(theme);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+}
+
 test("design system: ground, coal surface, type, sharp corners, hairlines, one accent", async ({ page }) => {
+  // Disable transitions so colour sampling never catches a mid-theme-switch frame.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await chooseTheme(page, "dark");
   const styles = await page.evaluate(() => {
     const el = (selector: string) => document.querySelector(selector)!;
     const css = (selector: string, property: string) => getComputedStyle(el(selector)).getPropertyValue(property);
@@ -86,7 +97,7 @@ test("language switch persists across navigation and reload; branding stays text
   await page.locator(".header-nav").getByRole("link", { name: "Metodologi" }).click();
   await expect(page.locator("h1")).toHaveText("Metodologi, pemarkahan & pengendalian data");
   await page.reload();
-  await expect(page.locator(".header-preferences select")).toHaveValue("ms");
+  await expect(page.locator(".language-control select")).toHaveValue("ms");
   await expect(page.locator("html")).toHaveAttribute("lang", "ms");
   expect((await context.cookies()).find((cookie) => cookie.name === "mi4-language")?.value).toBe("ms");
   await expect(page.locator(".site-header .brand svg, .site-header .brand img, .site-footer .brand svg, .site-footer .brand img")).toHaveCount(0);
@@ -98,7 +109,8 @@ test("mobile layout fits 375px and 320px and navigation works", async ({ page })
   await chooseMalay(page);
   for (const width of [375, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(page.locator(".header-preferences select")).toBeVisible();
+    await expect(page.locator(".language-control select")).toBeVisible();
+    await expect(page.locator(".theme-control select")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const clipped = await page.evaluate(() => Array.from(document.querySelectorAll(".hero h1, .hero-line, .hero .input-shell, .hero .btn-primary, .readout, .readout-status, .readout-rows li, .stat"))
       .filter((element) => { const rect = element.getBoundingClientRect(); return rect.width > 0 && (rect.right > window.innerWidth + 1 || rect.left < -1); })
@@ -129,9 +141,10 @@ test("BM validation and server errors are localized", async ({ page }) => {
 test("BM report, recommendations, evidence, CSV export and design tokens stay functional", async ({ page }) => {
   await page.goto("/");
   await chooseMalay(page);
+  await chooseTheme(page, "dark");
   await page.locator(".hero-sample button").click();
   await expect(page).toHaveURL(/\/report\/[0-9a-f-]+$/);
-  await expect(page.locator(".report-preferences select")).toHaveValue("ms");
+  await expect(page.locator(".report-preferences .language-control select")).toHaveValue("ms");
   await expect(page.locator("h1")).toContainText("Laporan isyarat untuk");
   await expect(page.locator(".summary-text")).toContainText(" Skor keseluruhan ialah ");
   const tokens = await page.evaluate(() => ({
@@ -161,7 +174,8 @@ test("BM report, recommendations, evidence, CSV export and design tokens stay fu
   await expect(page.getByRole("button", { name: "Eksport", exact: true })).toBeFocused();
   await page.screenshot({ animations: "disabled", path: "test-results/report-bm-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 375, height: 900 });
-  await expect(page.locator(".report-preferences select")).toBeVisible();
+  await expect(page.locator(".report-preferences .language-control select")).toBeVisible();
+  await expect(page.locator(".report-preferences .theme-control select")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ animations: "disabled", path: "test-results/report-bm-mobile.png" });
@@ -203,4 +217,46 @@ test("blocked cookies and storage keep the language usable for the session", asy
   await page.locator(".header-nav").getByRole("link", { name: "Bandingkan" }).click();
   await expect(page.locator("h1")).toHaveText("Bandingkan dua imbasan");
   await expect(page.locator("html")).toHaveAttribute("lang", "ms");
+});
+
+test("theme setting: light, dark and system resolve, persist and keep one accent", async ({ page, context }) => {
+  await page.goto("/");
+  // Default is system; this browser reports a light OS preference.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(LIGHT_INK);
+  expect(await page.evaluate(() => getComputedStyle(document.body).color)).toBe(LIGHT_BONE);
+
+  await chooseTheme(page, "dark");
+  const dark = await page.evaluate(() => ({
+    html: getComputedStyle(document.documentElement).backgroundColor,
+    body: getComputedStyle(document.body).backgroundColor,
+    text: getComputedStyle(document.body).color,
+    card: getComputedStyle(document.querySelector(".readout")!).backgroundColor,
+    cta: getComputedStyle(document.querySelector(".btn-primary")!).color,
+  }));
+  expect(dark).toEqual({ html: INK, body: INK, text: BONE, card: COAL, cta: INK });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(INK);
+  expect((await context.cookies()).find((cookie) => cookie.name === "mi4-theme")?.value).toBe("dark");
+
+  await chooseTheme(page, "light");
+  const light = await page.evaluate(() => ({
+    html: getComputedStyle(document.documentElement).backgroundColor,
+    body: getComputedStyle(document.body).backgroundColor,
+    text: getComputedStyle(document.body).color,
+    card: getComputedStyle(document.querySelector(".readout")!).backgroundColor,
+    cta: getComputedStyle(document.querySelector(".btn-primary")!).color,
+    ctaFill: getComputedStyle(document.querySelector(".btn-primary")!).backgroundColor,
+  }));
+  expect(light).toEqual({ html: LIGHT_INK, body: LIGHT_INK, text: LIGHT_BONE, card: LIGHT_COAL, cta: INK, ctaFill: SIGNAL });
+  await page.screenshot({ animations: "disabled", path: "test-results/home-light.png", fullPage: true });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await chooseTheme(page, "system");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(INK);
+  await page.emulateMedia({ colorScheme: "light" });
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(LIGHT_INK);
 });

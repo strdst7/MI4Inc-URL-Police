@@ -30,7 +30,7 @@ This is an original implementation inspired by the **verified core purpose** of 
 - **Motion:** `240ms cubic-bezier(0.16, 1, 0.3, 1)`, no bounce. Reduced-motion disables it.
 - **Layout:** 12-column grid, 1440px max width, numbered mono section labels (`01`, `02`, `03`…). Each section states what it is in one line, then shows the work.
 - **No gradients, no glass, no second accent colour.** Status and score magnitude are shown with type, border style, inversion and opacity — never hue. Branding is text-only.
-- The interface is dark-only by design. The earlier Light/Dark/System switcher was removed because a second ground would break this system.
+- Two grounds share one token set: dark (ink `#050505` ground, coal `#0d0d0c` raised, bone `#ece9e2` text) and light (bone `#ece9e2` ground, paper `#f7f5f0` raised, ink `#0f0f0e` text). The header control offers Light, Dark and System (default, follows `prefers-color-scheme`); the choice persists in the `mi4-theme` cookie and localStorage and is applied server-side on `<html data-theme>` so there is no flash. Signal orange and `--signal-ink` stay constant across themes.
 
 All tokens and components live in `src/app/globals.css`; the homepage layout is in `src/components/home-content.tsx`.
 
